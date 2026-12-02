@@ -101,6 +101,8 @@ owns the code, in that task's own step style.]
 
 **Interfaces:**
 - Consumes: [what this task uses from earlier tasks — exact signatures]
+- Verified constraints: [facts a review verified about a dependency by reading its source, each with the test that
+  pins it; omit when none. The implementer sees only this task, so a fact left out here is lost.]
 - Produces: [what later tasks rely on — exact function names, parameter
   and return types. A task's implementer sees only their own task; this
   block is how they learn the names and types neighboring tasks use.]

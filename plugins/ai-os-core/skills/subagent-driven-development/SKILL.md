@@ -279,7 +279,14 @@ and fix-round diffs need it.
   a pointer to that ledger entry in the dispatch.
 - Record the implementer's agent identity from the dispatch result —
   fix-loop rounds 1-3 resume this agent.
-- Never dispatch multiple implementation subagents in parallel (conflicts).
+- Never dispatch multiple implementation subagents in parallel into one tree (conflicts). When tasks run
+  concurrently with another writer, each agent gets `isolation: worktree` and you merge the branches back; if a tree
+  must be shared, each agent commits only its own paths (`git commit -- <paths>`), never `git add -A` or `git commit
+  -a` (one such agent swept in another's generated files). Never remove or switch a worktree while an agent is bound
+  to it: it is stranded.
+- If a plan or GATE-1 review verified facts about a dependency from reading its source (an auth library's behaviour,
+  an API's limits), put them in the dispatch as constraints and required test cases. A review finding that never
+  reaches the implementer comes back later as a bug and a fix round.
 
 Template: [implementer-prompt.md](implementer-prompt.md)
 

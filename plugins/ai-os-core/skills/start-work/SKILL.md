@@ -3,7 +3,7 @@ name: start-work
 description: "Use FIRST, before any other tool or skill, whenever the user asks to build, change, fix, release or research something in this repository — even small fixes. Classifies the task, checks prerequisites and shows the plan card (a trivial task: one status line) before work starts."
 metadata:
   ai-os-kind: router
-  ai-os-registry: 3.6.0
+  ai-os-registry: 3.6.1
 ---
 
 # start-work: the router
@@ -193,6 +193,13 @@ do not wait, and record each pre-approved item as one line, for example "GATE 1:
   listed in `incompleteDimensions`, and `dimensions` separates `no-findings` (a full review that found nothing) from
   `no-output`. Show `blocking`, `advisory` and any incomplete dimensions to the human; an `INCOMPLETE` verdict,
   `incomplete: true` or a failed script is never an approval.
+  The Workflow tool runs only with the user's explicit opt-in. When it cannot be called, run the same dimensions as
+  parallel Agent reviewers (the plan's model and effort, one call per dimension, in the background): spec (when there
+  is a spec), standards, correctness, the dominant language's idioms, and security when the diff touches auth, input,
+  queries, file paths, external calls, crypto or secrets. Each reviewer reads every changed file in full and reports the
+  files and hunks it covered. Then one adversarial verifier per CRITICAL or HIGH finding, defaulting to refuted; only a
+  confident refutation clears a blocker. Report a dimension that returned nothing, or skipped files, as incomplete,
+  exactly as the script does: never as clean.
 - `execution: parallel` on a ticket stage (implement): read `references/frontier.md` and follow it.
 - **Every Agent call you make passes both `model` and `effort`** from the plan (the stage or ticket row), the
   research and knowledge stages included, next to the usage label. A subagent that gets neither inherits the main
@@ -209,5 +216,6 @@ do not wait, and record each pre-approved item as one line, for example "GATE 1:
 - **Gates stay in this conversation.** GATE 1 follows the stage with `gate: plan`, GATE 2 the stage with
   `gate: finish`. Stop there, show the result, and wait for the human's decision. A background run (the Workflow
   tool, a detached agent) covers only the segments between gates. An AI review is input to the human, never the
-  approval.
+  approval. When the repository has a skill for deciding on the owner's behalf (an owner-proxy), a delegated gate goes
+  through it, so the decision is logged.
 - When a stage finds the task is bigger or riskier than classified, stop and show an updated plan card.

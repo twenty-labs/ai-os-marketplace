@@ -74,6 +74,8 @@ Do NOT close or modify any parent issue.
 
 **Blocked by:** the numbers/titles of the tickets that gate this one, or "None (can start immediately)".
 
+**Verified constraints:** facts a review verified about a dependency by reading its source, each a required test case; omit when none.
+
 **Status:** ready-for-agent
 
 - [ ] Acceptance criterion 1
@@ -99,6 +101,10 @@ The end-to-end behaviour this ticket makes work, from the user's perspective, no
 ## Blocked by
 
 - A reference to each blocking ticket, or "None (can start immediately)". Omit this section when blockers were set as native edges.
+
+## Verified constraints
+
+- Facts a plan or design review verified about a dependency by reading its source, each a required test case. Omit when none.
 
 </issue-template>
 

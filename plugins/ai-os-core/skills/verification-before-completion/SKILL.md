@@ -46,6 +46,7 @@ Skip any step = lying, not verifying
 | Regression test works | Red-green cycle verified | Test passes once |
 | Agent completed | VCS diff shows changes | Agent reports "success" |
 | Requirements met | Line-by-line checklist | Tests passing |
+| User-facing screen works | The screen run in the real app (simulator, emulator or browser; dev stack or demo/mock flavor) with screenshots or a recording | Widget or unit tests, images rendered from them |
 
 ## Red Flags - STOP
 
@@ -96,6 +97,14 @@ Skip any step = lying, not verifying
 ✅ Re-read plan → Create checklist → Verify each → Report gaps or completion
 ❌ "Tests pass, phase complete"
 ```
+
+**User-facing screens:**
+```
+✅ Run the changed screen in the real app, capture screenshots or a recording, before the finish gate
+❌ Rendered images from widget/unit tests presented as the screen
+```
+How to run the app and which flavor to use: the repository's `test-surface` knowledge. If running it is impossible,
+say so explicitly in the finish summary, before the human decides to merge.
 
 **Agent delegation:**
 ```

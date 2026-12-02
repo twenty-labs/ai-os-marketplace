@@ -5,7 +5,7 @@ disable-model-invocation: true
 metadata:
   ai-os-kind: shortcut
   ai-os-workflow: release
-  ai-os-registry: 3.6.0
+  ai-os-registry: 3.6.1
 ---
 
 # /release: Release workflow

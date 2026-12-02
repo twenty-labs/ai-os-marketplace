@@ -1,5 +1,5 @@
 {
-  "registry": "3.6.0",
+  "registry": "3.6.1",
   "workflows": [
     {
       "id": "bugfix",
