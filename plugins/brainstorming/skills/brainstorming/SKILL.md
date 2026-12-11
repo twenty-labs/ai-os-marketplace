@@ -158,7 +158,9 @@ could plan from without going back to your human partner. Cover:
 - what's left to the builder
 
 **Where it goes:** in a software repo,
-`docs/specs/YYYY-MM-DD-<topic>-design.md`, committed.
+`docs/specs/YYYY-MM-DD-<topic>-design.md`, committed (inside a `start-work`
+workflow, locally on the task's integration branch, never pushed before
+GATE 2: see the router's commit rule).
 Otherwise, ask. Your human partner's preferences override both.
 
 **Builder check:** dispatch a fresh subagent with

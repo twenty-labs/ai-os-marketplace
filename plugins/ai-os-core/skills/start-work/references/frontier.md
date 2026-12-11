@@ -9,14 +9,13 @@ notes, commits), not copies.
 2. **Frontier.** The tickets form a graph with blocking relations. The frontier is every open ticket whose blockers are
    all merged. Work only the frontier.
 3. **Implementer per ready ticket.** One Agent call per frontier ticket (each prompt states it is dispatched for that
-   ticket and must not invoke `start-work`; the merger prompts say the same), in the background, labelled
+   ticket and must not invoke `start-work`), in the background, labelled
    `<workflow>:implement:<ticket>`, with the plan's `model` and `effort`, in its own git worktree
-   (`isolation: worktree`) on its own branch: never two writers in one tree. Each implementer confirms its worktree is based on the integration
-   branch (reset onto it if not), builds the ticket test-first, merges the integration tip into its branch, then
-   reports done.
-4. **Merger subagent.** When an implementer reports, one merger subagent merges that branch into the integration
-   branch (labelled `<workflow>:merge:<ticket>`), runs the tests, and reports conflicts instead of guessing. Merges
-   run one at a time.
+   (`isolation: worktree`) on its own branch: never two writers in one tree. Each implementer (`implement-ticket`)
+   confirms its branch contains the integration branch (fast-forwards onto it, or reports BLOCKED), builds the ticket
+   test-first, commits on its own branch and reports done. Implementers never merge.
+4. **You merge, one at a time.** When an implementer reports, you merge its branch into the integration branch here,
+   run the tests, and on a conflict stop and show it instead of guessing. Merges run one at a time.
 5. **Recompute the frontier** after each merge and start implementers for the tickets it unblocked.
 6. **When every ticket is merged,** run the review stage on the integration branch, then remove every implementer
    worktree. Gates stay in the main conversation.

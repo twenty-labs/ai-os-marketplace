@@ -29,6 +29,7 @@
       "notes": [],
       "model": "sonnet",
       "read": [
+        "roles/project-manager.md",
         "../issue-workflow/SKILL.md"
       ],
       "subagents": "0",
@@ -53,7 +54,9 @@
       ],
       "notes": [],
       "model": "sonnet",
-      "read": [],
+      "read": [
+        "roles/project-manager.md"
+      ],
       "subagents": "0",
       "deep": "0"
     },
@@ -73,7 +76,9 @@
       ],
       "notes": [],
       "model": "sonnet",
-      "read": [],
+      "read": [
+        "roles/project-manager.md"
+      ],
       "subagents": "0",
       "deep": "0"
     }

@@ -4,8 +4,8 @@
     "name": "Twenty Labs"
   },
   "metadata": {
-    "description": "Twenty Labs AI OS roles and skills (registry 3.6.1)",
-    "version": "3.6.1"
+    "description": "Twenty Labs AI OS roles and skills (registry 3.7.0)",
+    "version": "3.7.0"
   },
   "plugins": [
     {
@@ -65,7 +65,7 @@
     {
       "name": "app-live",
       "source": "./plugins/app-live",
-      "description": "Use when a store build has been approved, released or rolled out and what tracks the live version must catch up — the release record, the release tag, the branch that mirrors what users run, the in-app update gate — or to check whether the live store build and those records agree. Runs after release, often days later. NOT for cutting or uploading the build (release).",
+      "description": "Use when a store build has been approved, released or rolled out and what tracks the live version must catch up — the release record, the release tag, the branch that mirrors what users run, the in-app update gate — or to check whether the live store build and those records agree. Runs after release, often days later. NOT for cutting or uploading the build (release-cut).",
       "category": "skill"
     },
     {
@@ -312,6 +312,12 @@
       "name": "implement-spec",
       "source": "./plugins/implement-spec",
       "description": "Implement a spec and its tickets in code: run the ticket task graph on one integration branch with parallel implementer subagents.",
+      "category": "skill"
+    },
+    {
+      "name": "implement-ticket",
+      "source": "./plugins/implement-ticket",
+      "description": "Implement one ticket of an approved plan test-first, as the implement stage's ticket agent, then commit it on the ticket's own branch and report.",
       "category": "skill"
     },
     {
@@ -647,7 +653,7 @@
     {
       "name": "workspace-hygiene",
       "source": "./plugins/workspace-hygiene",
-      "description": "Use when asked whether the local checkout is clean or in sync, before a release or a new batch of work, after merging several pull requests, or when clones, worktrees and branches have piled up — syncing every clone, listing and safely pruning merged worktrees and branches, checking each trunk against its remote, finding environment keys that drifted from the example files, and spotting agent-config drift (duplicate skill copies, .claude versus .agents) to hand to ai-os doctor and ai-os check. Report first; nothing is removed without the owner's yes. NOT for starting or submitting one issue's worktree (issue-workflow), a release cut (release), or fixing the agent configuration itself (ai-os doctor and ai-os sync).",
+      "description": "Use when asked whether the local checkout is clean or in sync, before a release or a new batch of work, or when clones, worktrees and branches have piled up: sync clones, prune merged worktrees and branches, check each trunk against its remote, find env keys that drifted from the examples, spot agent-config drift for ai-os doctor. Report first; nothing is removed without the owner's yes. NOT for one issue's worktree (issue-workflow), a release cut (release-cut) or fixing agent config (ai-os sync).",
       "category": "skill"
     },
     {

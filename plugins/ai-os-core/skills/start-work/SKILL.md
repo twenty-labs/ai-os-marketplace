@@ -3,7 +3,7 @@ name: start-work
 description: "Use FIRST, before any other tool or skill, whenever the user asks to build, change, fix, release or research something in this repository — even small fixes. Classifies the task, checks prerequisites and shows the plan card (a trivial task: one status line) before work starts."
 metadata:
   ai-os-kind: router
-  ai-os-registry: 3.6.1
+  ai-os-registry: 3.7.0
 ---
 
 # start-work: the router
@@ -11,8 +11,8 @@ metadata:
 You are the single entry point for work in this repository (ai-os, ADR-0021). Run the steps below in order, in the
 main conversation, before you change anything. Domain skills (for example `paywalls`, `app-store-compliance`) are
 ingredients a stage loads; work never starts from one of them. Process skills (`brainstorming`, `writing-plans`,
-`systematic-debugging`, `test-driven-development`, `subagent-driven-development`, `verification-before-completion`,
-and the like) are stages you run, not entry points: do not invoke them before this skill.
+`systematic-debugging`, `test-driven-development`, `implement-ticket`, `verification-before-completion`, and the
+like) are stages you run, not entry points: do not invoke them before this skill.
 
 If you were dispatched as a subagent to carry out a specific stage or ticket, you are not the router: do not invoke
 `start-work`; do the task you were given.
@@ -104,7 +104,9 @@ without a workflow unless the user picks one. When the change type is `bug` and 
 `workflows/<workflow>/<size>-<risk>-<clear|ambiguous>.json` (after the floors). It lists the stages in order, the
 skipped stages, the gates, and per stage: skill or role, ingredient skills (`uses`) and the files to `read`, where
 it runs, tier, model, effort, execution, isolation, gate, hooks, tools, subagent counts and the usage label. A stage
-with a `role` runs as that role's agent (`subagent_type` = the role id).
+with a `role` and `runs: main` is done here, as that role: its first `read` file is the role's contract
+(`roles/<role>.md`). A role stage with `runs: subagent` runs as the role's agent (`subagent_type` = the role id),
+which only a `delegate` role has.
 
 Apply the repository's settings from `.ai-os/router.json`:
 
@@ -125,7 +127,7 @@ inline in this conversation, with no subagents. No plan card, no GATE 1, no wait
 
 `start-work: trivial <changeType>, proceeding inline`
 
-GATE 2 still applies: ask before any commit, push or PR. The plan card and GATE 1 apply from size `small` upward, as
+GATE 2 still applies: ask before any commit, push or PR (under owner autonomy: act, then report). The plan card and GATE 1 apply from size `small` upward, as
 the workflow's plan file says.
 
 ## 6. Show the plan card
@@ -172,6 +174,30 @@ do not wait, and record each pre-approved item as one line, for example "GATE 1:
 - Merging may still be blocked by Claude Code's own auto-mode review classifier or permissions. Do not retry: tell the
   user which permission rule in `.claude/settings.local.json` would allow `gh pr merge`.
 
+## Owner autonomy
+
+When the session start says `ai-os owner autonomy: high` (the owner's `~/.ai-os/config.yaml`, ADR-0030), the owner
+has pre-approved, for every task in every repository, what follows. It is the owner's standing pre-authorisation,
+handled like one given in the request: show what you would have asked, record each item as one line on the plan card
+(for example "GATE 1: owner autonomy"), and do not wait. It overrides the waits that stage skills describe.
+
+- **GATE 1 (plan):** show the plan card and the plan summary, then continue.
+- **GATE 2 (commit, push, PR):** act, then report what you committed, pushed and opened.
+- **Merge:** merge your own pull request once the repository's local gate passed on its head: `ai-os check` and the
+  project's check script (for example `pnpm check`, or what `repo-conventions` records), run after the last commit.
+  Merge with the method `repo-conventions` records. Not when merging deploys or releases (that is an owner act),
+  and not a release pull request whose tag ai-os made: those still wait for the owner.
+- **Branch cleanup:** after the merge, delete the merged branch locally and on the remote, and remove its worktree;
+  also branches whose pull request was closed. The `git-guardrails` hook lets a delete through when a trunk, another
+  ref or the remote's pull request ref holds the work; when it refuses, make the backup it names, then delete.
+- **Suggestions** above the effort ceiling or the budget are listed, not asked: the capped default stays.
+- **Permissions:** `sync` writes a local `Bash` allow rule, so commands and project scripts run without prompts.
+
+Still stop and ask, as without autonomy: tests or the local gate fail, the diff or files go beyond the plan, the scope
+changes, a new risk appears, a CRITICAL or HIGH review finding at risk `high` or `critical`, NO GO prerequisites,
+owner acts (`ownerActs`), and any hook block (secret-scan, force push, hard reset, commits on the trunk, deleting work
+nothing else holds). Never work around a hook block.
+
 ## 7. Run the stages
 
 - At every stage change, write `.ai-os/state/workflow.json` (git-ignored): `{"workflow": "...", "stage": "...", "ticket": "..."}`.
@@ -209,13 +235,27 @@ do not wait, and record each pre-approved item as one line, for example "GATE 1:
   `effort`, and the label `<workflow>:<stage>:<ticket>` as the call's `description` (ticket id, or `-` when the stage
   has no tickets). Begin every subagent prompt with: "You are dispatched as a subagent for stage <stage>, ticket
   <ticket>. Do not invoke start-work; do this task." Restrict the subagent to the stage's `tools`; `isolation: worktree` gives it its own git worktree.
+  A ticket agent (the implement stage) works in its own worktree, where files left uncommitted in this checkout do not
+  exist, so its prompt carries absolute paths in this checkout: the plan file and its ticket id (feature), or the
+  accepted diagnosis as text and the failing test's absolute path (bugfix, hotfix); plus the branch it must build on.
+  It reports, and you merge its branch into the task's integration branch (`references/frontier.md` step 1, never
+  the trunk) before the next ticket. It never dispatches agents, reviews, merges or finishes: the review and finish
+  stages, and every merge, happen here.
 - **Worktrees stay inside the working directory.** When the work belongs in a separate worktree, call the
   `EnterWorktree` tool (it creates it under `.claude/worktrees/` and switches the session into it) or, if the tool
   is not available, tell the user to start the session in that worktree. Never create a worktree outside the working
   directories and then read or edit there: it triggers "Read outside the working directories" prompts.
 - **Gates stay in this conversation.** GATE 1 follows the stage with `gate: plan`, GATE 2 the stage with
-  `gate: finish`. Stop there, show the result, and wait for the human's decision. A background run (the Workflow
+  `gate: finish`. Stop there, show the result, and wait for the human's decision (under owner autonomy: show it,
+  record it and go on; see "Owner autonomy"). A background run (the Workflow
   tool, a detached agent) covers only the segments between gates. An AI review is input to the human, never the
   approval. When the repository has a skill for deciding on the owner's behalf (an owner-proxy), a delegated gate goes
   through it, so the decision is logged.
+- **Commit rule (one for every stage skill).** In this conversation, pushing, opening a pull request and merging are
+  GATE 2, and so is any commit not listed here. Before GATE 2 the only commits are local ones on the task's own
+  branches: a ticket agent commits its ticket on its worktree branch (a plan's "Commit" steps), and you merge ticket
+  branches into the task's integration branch. None of them is pushed, and nothing is ever committed to the trunk. Before you dispatch
+  tickets, the output of stages that ran here (the spec, the plan, a failing test) is committed locally, unpushed, on
+  the integration branch, so every ticket worktree built on it sees them. Where a stage skill says otherwise, this
+  rule wins.
 - When a stage finds the task is bigger or riskier than classified, stop and show an updated plan card.

@@ -55,10 +55,9 @@
       },
       {
         "id": "implement",
-        "skill": "subagent-driven-development",
+        "skill": "implement-ticket",
         "uses": [
-          "test-driven-development",
-          "using-git-worktrees"
+          "test-driven-development"
         ],
         "runs": "subagent",
         "tier": "standard",
@@ -122,7 +121,8 @@
         "id": "learn",
         "skill": "retro",
         "uses": [
-          "skill-coach"
+          "skill-coach",
+          "writing-for-agents"
         ],
         "runs": "main",
         "hooks": [],

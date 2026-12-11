@@ -4,7 +4,7 @@ description: "User-typed: close the session. Reports state, proposes follow-ups 
 disable-model-invocation: true
 metadata:
   ai-os-kind: wrap-up
-  ai-os-registry: 3.6.1
+  ai-os-registry: 3.7.0
 ---
 
 # /wrap-up: close the session

@@ -39,7 +39,7 @@ Recommended: accept.
 Notes (skill names and explanations live here, keyed by the stage number):
 1. plan: writing-plans, break the task into tickets
 2. research: research-and-reuse, compare a swipe-card package with Flutter's Dismissible/Draggable
-3. build: subagent-driven-development, one worktree per ticket
+3. build: implement-ticket, one worktree per ticket
 
 Skipped: <stage> (<rule>). Gates: GATE 1 after <stage>, GATE 2 after <stage>.
 After planning, the table is per ticket instead of per stage.

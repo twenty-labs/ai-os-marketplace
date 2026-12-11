@@ -76,7 +76,7 @@
     },
     {
       "id": "implement",
-      "skill": "subagent-driven-development",
+      "skill": "implement-ticket",
       "uses": [
         "test-driven-development"
       ],
@@ -103,7 +103,7 @@
       },
       "model": "sonnet",
       "read": [
-        "../subagent-driven-development/SKILL.md",
+        "../implement-ticket/SKILL.md",
         "../test-driven-development/SKILL.md"
       ],
       "subagents": "1 per ticket",

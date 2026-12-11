@@ -8,6 +8,10 @@ disable-model-invocation: true
 
 Break a plan, spec, or conversation into a set of **tickets**: tracer-bullet vertical slices, each declaring the tickets that **block** it.
 
+**Inside a `start-work` plan stage** (loaded next to `writing-plans`): `writing-plans` is the one planner. Use step 3
+here to shape its tasks into slices with blocking edges; skip steps 4 and 5. GATE 1 is the review, and the tickets are
+published to the tracker only when the owner asks for it there.
+
 Read `.ai-os/knowledge/tracker-surface.md` (tracker, account, labels, conventions) and `.ai-os/knowledge/glossary.md` first. If either is missing or unfilled, say so and fill it before publishing.
 
 ## Process

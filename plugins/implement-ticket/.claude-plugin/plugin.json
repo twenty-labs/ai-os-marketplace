@@ -1,0 +1,12 @@
+{
+  "name": "implement-ticket",
+  "description": "Implement one ticket of an approved plan test-first, as the implement stage's ticket agent, then commit it on the ticket's own branch and report.",
+  "author": {
+    "name": "Twenty Labs"
+  },
+  "keywords": [
+    "ai-os",
+    "skill",
+    "delivery-management"
+  ]
+}

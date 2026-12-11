@@ -5,7 +5,7 @@ disable-model-invocation: true
 metadata:
   ai-os-kind: shortcut
   ai-os-workflow: feature
-  ai-os-registry: 3.6.1
+  ai-os-registry: 3.7.0
 ---
 
 # /feature: Feature workflow

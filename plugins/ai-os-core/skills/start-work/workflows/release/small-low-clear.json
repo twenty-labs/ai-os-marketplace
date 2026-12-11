@@ -96,7 +96,9 @@
     {
       "id": "lessons",
       "skill": "retro",
-      "uses": [],
+      "uses": [
+        "writing-for-agents"
+      ],
       "runs": "main",
       "tier": "standard",
       "effort": "medium",
@@ -107,7 +109,8 @@
       "notes": [],
       "model": "sonnet",
       "read": [
-        "../retro/SKILL.md"
+        "../retro/SKILL.md",
+        "../writing-for-agents/SKILL.md"
       ],
       "subagents": "0",
       "deep": "0"
@@ -125,7 +128,9 @@
       "tools": [],
       "notes": [],
       "model": "sonnet",
-      "read": [],
+      "read": [
+        "roles/product-owner.md"
+      ],
       "subagents": "0",
       "deep": "0"
     }

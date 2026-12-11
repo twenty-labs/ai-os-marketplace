@@ -58,7 +58,9 @@
       {
         "id": "lessons",
         "skill": "retro",
-        "uses": [],
+        "uses": [
+          "writing-for-agents"
+        ],
         "runs": "main",
         "hooks": [],
         "tools": []

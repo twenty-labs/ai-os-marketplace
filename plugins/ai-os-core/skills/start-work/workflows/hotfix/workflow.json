@@ -42,7 +42,7 @@
       },
       {
         "id": "implement",
-        "skill": "subagent-driven-development",
+        "skill": "implement-ticket",
         "uses": [
           "test-driven-development"
         ],
@@ -107,7 +107,9 @@
       {
         "id": "learn",
         "skill": "retro",
-        "uses": [],
+        "uses": [
+          "writing-for-agents"
+        ],
         "runs": "main",
         "hooks": [],
         "tools": []

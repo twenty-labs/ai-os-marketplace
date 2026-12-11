@@ -10,7 +10,7 @@
   "stages": [
     {
       "id": "implement",
-      "skill": "subagent-driven-development",
+      "skill": "implement-ticket",
       "uses": [
         "test-driven-development"
       ],
@@ -33,7 +33,7 @@
       "notes": [],
       "model": "haiku",
       "read": [
-        "../subagent-driven-development/SKILL.md",
+        "../implement-ticket/SKILL.md",
         "../test-driven-development/SKILL.md"
       ],
       "subagents": "0",

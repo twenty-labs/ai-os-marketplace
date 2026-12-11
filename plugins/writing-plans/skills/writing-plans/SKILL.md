@@ -11,7 +11,19 @@ Write implementation plans for an engineer who has not seen this codebase or thi
 
 **Announce at start:** "I'm using the writing-plans skill to create the implementation plan."
 
-**Context:** If working in an isolated worktree, it should have been created via the `using-git-worktrees` skill at execution time.
+**Context:** Planning needs no worktree of its own. Isolation is set up at execution time (see `using-git-worktrees`).
+
+**Inside a `start-work` workflow** (the plan stage), three rules override the rest of this skill:
+
+1. **One planner.** This skill writes the plan, and the plan's tasks are the tickets. When the stage also loads the
+   to-tickets ingredient (the router hands it to you as data), use its slicing rules (tracer-bullet slices,
+   expand-contract for wide refactors) and give every task a `Blocked by:` line; do not run its quiz or publish steps.
+   GATE 1 is the review of this plan.
+2. **No execution handoff.** Skip "Execution Handoff" below: the approved plan card already chose how the implement
+   stage runs. In the plan header, the "For agentic workers" line reads "Implemented ticket by ticket by the
+   workflow's implement stage." End by linking the plan for GATE 1.
+3. **Commits.** A task's "Commit" step is a local commit on that ticket's own branch, made by the ticket agent; it is
+   never pushed and never lands on the trunk before GATE 2 (the router's commit rule).
 
 **Save plans to:** `docs/plans/YYYY-MM-DD-<feature-name>.md`
 - (User preferences for plan location override this default)
@@ -179,6 +191,8 @@ After writing the complete plan, look at the spec with fresh eyes and check the 
 If you find issues, fix them inline. No need to re-review — just fix and move on. If you find a spec requirement with no task, add the task.
 
 ## Execution Handoff
+
+Outside a `start-work` workflow only (inside one, see the rules at the top).
 
 After saving and self-reviewing the plan, link it for your human partner
 to read. If they have already explicitly supplied an execution method, ask

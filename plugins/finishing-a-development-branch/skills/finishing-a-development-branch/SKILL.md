@@ -9,6 +9,19 @@ description: Use when implementation is complete, all tests pass, and you need t
 
 **Core principle:** Verify tests → Detect environment → Present options → Execute choice → Clean up.
 
+**Work reaches the trunk only through a pull request.** This skill never merges into the base branch locally: the
+`worktree-discipline` policy forbids committing to the trunk directly, and a local merge followed by a push is exactly
+that.
+
+## Integration gate (GATE 2)
+
+Committing the work in this conversation, pushing and opening a pull request are GATE 2. Present the menu in Step 4
+and wait for your human partner's choice: none of these acts happens before it, unless the request pre-approved that
+act by name. Merging the pull request is not on the menu; it happens only when your human partner names it. This is
+the one gate rule of this skill: every step below defers to it. Under owner autonomy (the session start says
+`ai-os owner autonomy: high`, ADR-0030) GATE 2 is pre-approved: take option 1 without waiting, report what you
+committed, pushed and opened, and merge as start-work's "Owner autonomy" section says.
+
 **Announce at start:** "I'm using the finishing-a-development-branch skill to complete this work."
 
 ## Step 1: Verify Tests
@@ -39,27 +52,38 @@ This determines which menu to show and how cleanup works:
 
 | State | Menu | Cleanup |
 |-------|------|---------|
-| `GIT_DIR == GIT_COMMON` (normal repo) | Standard 3 options | No worktree to clean up |
-| `GIT_DIR != GIT_COMMON`, named branch | Standard 3 options | Provenance-based (see Step 6) |
-| `GIT_DIR != GIT_COMMON`, detached HEAD | Reduced 2 options (no merge) | Externally managed — leave in place |
+| `GIT_DIR == GIT_COMMON` (normal repo) | Named branch | No worktree to clean up |
+| `GIT_DIR != GIT_COMMON`, named branch | Named branch | Provenance-based (see Step 6) |
+| `GIT_DIR != GIT_COMMON`, detached HEAD | Detached HEAD | Externally managed — leave in place |
+
+If the current branch is the base branch itself (the work was done on the trunk), stop: move the work to a new
+feature branch, then put the local base back where the remote has it, so the trunk carries none of these commits:
+
+```bash
+git switch -c <feature-branch>
+git fetch origin <base>
+git branch -f <base> origin/<base>
+```
+
+Never push the trunk.
 
 ## Step 3: Determine Base Branch
 
 The base branch is whatever this work forked from — usually named in the
 plan, the conversation, or the branch's upstream. If it is not already
 known, ask: "This branch split from <your best guess> - is that correct?"
-Confirm before merging: merging into the wrong base is expensive to undo.
+Confirm before opening the pull request: a PR against the wrong base is
+expensive to untangle.
 
 ## Step 4: Present Options
 
-**Normal repo and named-branch worktree — present exactly these 3 options:**
+**Named branch (normal repo or worktree) — present exactly these 2 options:**
 
 ```
 Implementation complete. What would you like to do?
 
-1. Merge back to <base-branch> locally
-2. Push and create a Pull Request
-3. Keep the branch as-is (I'll handle it later)
+1. Push and create a Pull Request against <base-branch>
+2. Keep the branch as-is (I'll handle it later)
 
 Which option?
 ```
@@ -76,41 +100,28 @@ Which option?
 ```
 
 Present the menu exactly as written — concise, with every option coming
-from the list above. Discarding the work happens only in response to your
+from the list above. There is no "merge locally" option: if your human
+partner asks to merge into the base branch, open the pull request and merge
+it there (`gh pr merge`, or the forge's equivalent) once they ask for the
+merge itself. Discarding the work happens only in response to your
 human partner explicitly asking for it (see "If your human partner asks to
 discard the work" below). Wait for their answer; the integration decision
 is theirs.
 
 ## Step 5: Execute Choice
 
-### Option 1: Merge Locally
+### Option 1: Push and Create PR
+
+First commit whatever is still uncommitted: inline work, a spec or a plan written by an earlier stage. Name the
+paths; never `git add -A`:
 
 ```bash
-# Get main repo root for CWD safety
-MAIN_ROOT=$(git -C "$(git rev-parse --git-common-dir)/.." rev-parse --show-toplevel)
-cd "$MAIN_ROOT"
-
-# Merge first — verify success before removing anything
-git checkout <base-branch>
-git pull
-git merge <feature-branch>
-
-# Verify tests on merged result
-<test command>
+git status --porcelain
+git add <paths>
+git commit -m "<conventional commit message>"
 ```
 
-If tests fail on the merged result: stop, leave the worktree and branch in
-place, and investigate — nothing has been pushed, so the merge is local
-and recoverable.
-
-Once the merged result is green: clean up the worktree (Step 6), then
-delete the branch:
-
-```bash
-git branch -d <feature-branch>
-```
-
-### Option 2: Push and Create PR
+Then push:
 
 ```bash
 git push -u origin <feature-branch>
@@ -125,7 +136,7 @@ present, and report the URL to your human partner.
 
 Keep the worktree — your human partner iterates on PR feedback there.
 
-### Option 3: Keep As-Is
+### Option 2: Keep As-Is
 
 Report: "Keeping branch <name>. Worktree preserved at <path>."
 
@@ -158,16 +169,21 @@ git branch -D <feature-branch>
 
 ## Step 6: Cleanup Workspace
 
-**Runs for Option 1 and confirmed discards.** Options 2 and 3 always
-preserve the worktree. Both callers have already changed directory to the
-main repo root — worktree removal must run from outside the worktree —
-and use the `GIT_DIR`/`GIT_COMMON`/`WORKTREE_PATH` values captured in
-Step 2, from before that directory change.
+**Runs only for confirmed discards.** Options 1 and 2 always preserve the
+worktree: PR feedback is fixed there, and it is removed once the pull
+request has merged. The discard path has already changed
+directory to the main repo root — worktree removal must run from outside
+the worktree — and uses the `GIT_DIR`/`GIT_COMMON`/`WORKTREE_PATH` values
+captured in Step 2, from before that directory change.
 
 **If `GIT_DIR == GIT_COMMON`:** Normal repo, no worktree to clean up. Done.
 
-**If `WORKTREE_PATH` is under `.worktrees/` or `worktrees/`:** ai-os
-created this worktree — we own cleanup:
+**If the session entered this worktree with a native tool** (`EnterWorktree`):
+remove it with the matching exit tool (`ExitWorktree`), not by hand.
+
+**If `WORKTREE_PATH` is under `.claude/worktrees/` (or a legacy
+`.worktrees/` or `worktrees/`):** ai-os created this worktree — we own
+cleanup:
 
 ```bash
 git worktree remove "$WORKTREE_PATH"
@@ -202,12 +218,11 @@ place. If your platform provides a workspace-exit tool, use it.
 
 ## Quick Reference
 
-| Option | Merge | Push | Keep Worktree | Cleanup Branch |
-|--------|-------|------|---------------|----------------|
-| 1. Merge locally | yes | - | - | yes |
-| 2. Create PR | - | yes | yes | - |
-| 3. Keep as-is | - | - | yes | - |
-| Discard (explicit request only) | - | - | - | yes (force) |
+| Option | Push | Keep Worktree | Cleanup Branch |
+|--------|------|---------------|----------------|
+| 1. Create PR | yes | yes | - |
+| 2. Keep as-is | - | yes | - |
+| Discard (explicit request only) | - | - | yes (force) |
 
 ## Common Rationalizations
 
@@ -218,8 +233,8 @@ place. If your platform provides a workspace-exit tool, use it.
 | "They seem done with this feature — I'll offer to discard it" | The menu is complete as written. Discard happens only when your human partner asks for it in so many words. |
 | "'Yeah, get rid of it' counts as confirmation" | Only the typed word `discard` authorizes deletion. |
 | "The PR is up, so the worktree is clutter now" | PR feedback gets fixed in that worktree. It stays until the work lands. |
-| "This other worktree looks stale — I'll clean it too" | Clean up only worktrees under `.worktrees/` or `worktrees/`. Everything else belongs to the host. |
+| "This other worktree looks stale — I'll clean it too" | Clean up only the worktree this work used, under `.claude/worktrees/` (or a legacy `.worktrees/`/`worktrees/`). Everything else belongs to the host. |
 | "Removal refused — `--force` is just finishing the cleanup" | The refusal means files exist only in that worktree. `--force` destroys them permanently. Show your human partner and ask. |
-| "The merged-result failure is probably flaky" | A failing merged result stops everything. Branch and worktree stay put while you investigate. |
-| "The base branch is obviously main" | Confirm the fork point or ask. Merging into the wrong base is expensive to undo. |
+| "A quick local merge into main is faster than a PR" | Work reaches the trunk only through a pull request. There is no local-merge option. |
+| "The base branch is obviously main" | Confirm the fork point or ask. A PR against the wrong base is expensive to untangle. |
 | "The push was rejected — force-push will fix it" | A rejected push means the remote moved. Investigate; force-push only on your human partner's explicit request. |

@@ -37,10 +37,9 @@
     },
     {
       "id": "implement",
-      "skill": "subagent-driven-development",
+      "skill": "implement-ticket",
       "uses": [
-        "test-driven-development",
-        "using-git-worktrees"
+        "test-driven-development"
       ],
       "runs": "main",
       "tier": "fast",
@@ -61,9 +60,8 @@
       "notes": [],
       "model": "haiku",
       "read": [
-        "../subagent-driven-development/SKILL.md",
-        "../test-driven-development/SKILL.md",
-        "../using-git-worktrees/SKILL.md"
+        "../implement-ticket/SKILL.md",
+        "../test-driven-development/SKILL.md"
       ],
       "subagents": "0",
       "deep": "0"

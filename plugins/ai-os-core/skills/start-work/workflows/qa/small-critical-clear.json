@@ -29,6 +29,7 @@
       "notes": [],
       "model": "sonnet",
       "read": [
+        "roles/qa-engineer.md",
         "../test-driven-development/SKILL.md"
       ],
       "subagents": "0",
@@ -50,7 +51,9 @@
       ],
       "notes": [],
       "model": "sonnet",
-      "read": [],
+      "read": [
+        "roles/qa-engineer.md"
+      ],
       "subagents": "0",
       "deep": "0"
     },
@@ -68,7 +71,11 @@
         "Read",
         "Grep",
         "Glob",
-        "Bash"
+        "Bash",
+        "mcp__playwright",
+        "mcp__plugin_playwright_playwright",
+        "mcp__claude-in-chrome",
+        "mcp__puppeteer"
       ],
       "notes": [],
       "model": "sonnet",
@@ -92,7 +99,8 @@
       "tools": [
         "Read",
         "Grep",
-        "Glob"
+        "Glob",
+        "Bash"
       ],
       "notes": [],
       "model": "sonnet",

@@ -76,7 +76,7 @@
     },
     {
       "id": "implement",
-      "skill": "subagent-driven-development",
+      "skill": "implement-ticket",
       "uses": [
         "test-driven-development"
       ],
@@ -103,7 +103,7 @@
       },
       "model": "sonnet",
       "read": [
-        "../subagent-driven-development/SKILL.md",
+        "../implement-ticket/SKILL.md",
         "../test-driven-development/SKILL.md"
       ],
       "subagents": "1 per ticket",
@@ -192,7 +192,9 @@
     {
       "id": "learn",
       "skill": "retro",
-      "uses": [],
+      "uses": [
+        "writing-for-agents"
+      ],
       "runs": "main",
       "tier": "standard",
       "effort": "medium",
@@ -203,7 +205,8 @@
       "notes": [],
       "model": "sonnet",
       "read": [
-        "../retro/SKILL.md"
+        "../retro/SKILL.md",
+        "../writing-for-agents/SKILL.md"
       ],
       "subagents": "0",
       "deep": "0"

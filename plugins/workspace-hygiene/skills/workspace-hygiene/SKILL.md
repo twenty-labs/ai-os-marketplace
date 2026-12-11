@@ -1,6 +1,6 @@
 ---
 name: workspace-hygiene
-description: Use when asked whether the local checkout is clean or in sync, before a release or a new batch of work, after merging several pull requests, or when clones, worktrees and branches have piled up — syncing every clone, listing and safely pruning merged worktrees and branches, checking each trunk against its remote, finding environment keys that drifted from the example files, and spotting agent-config drift (duplicate skill copies, .claude versus .agents) to hand to ai-os doctor and ai-os check. Report first; nothing is removed without the owner's yes. NOT for starting or submitting one issue's worktree (issue-workflow), a release cut (release), or fixing the agent configuration itself (ai-os doctor and ai-os sync).
+description: "Use when asked whether the local checkout is clean or in sync, before a release or a new batch of work, or when clones, worktrees and branches have piled up: sync clones, prune merged worktrees and branches, check each trunk against its remote, find env keys that drifted from the examples, spot agent-config drift for ai-os doctor. Report first; nothing is removed without the owner's yes. NOT for one issue's worktree (issue-workflow), a release cut (release-cut) or fixing agent config (ai-os sync)."
 ---
 
 # Workspace hygiene

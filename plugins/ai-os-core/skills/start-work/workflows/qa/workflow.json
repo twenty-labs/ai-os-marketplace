@@ -51,7 +51,11 @@
           "Read",
           "Grep",
           "Glob",
-          "Bash"
+          "Bash",
+          "mcp__playwright",
+          "mcp__plugin_playwright_playwright",
+          "mcp__claude-in-chrome",
+          "mcp__puppeteer"
         ]
       },
       {
@@ -78,7 +82,8 @@
         "tools": [
           "Read",
           "Grep",
-          "Glob"
+          "Glob",
+          "Bash"
         ]
       }
     ],
