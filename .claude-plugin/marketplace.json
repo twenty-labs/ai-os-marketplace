@@ -4,8 +4,8 @@
     "name": "Twenty Labs"
   },
   "metadata": {
-    "description": "Twenty Labs AI OS roles and skills (registry 3.7.0)",
-    "version": "3.7.0"
+    "description": "Twenty Labs AI OS roles and skills (registry 3.8.0)",
+    "version": "3.8.0"
   },
   "plugins": [
     {
@@ -47,7 +47,7 @@
     {
       "name": "ai-os-core",
       "source": "./plugins/ai-os-core",
-      "description": "AI OS runtime: the start-work router, the registry workflows, their stage skills, the /feature and /bugfix shortcuts and the SessionStart line.",
+      "description": "AI OS runtime: the start-work router, the registry workflows, their stage skills, the /feature and /bugfix shortcuts and the SessionStart block.",
       "category": "runtime"
     },
     {

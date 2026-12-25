@@ -1,15 +1,15 @@
 ---
 name: start-work
-description: "Use FIRST, before any other tool or skill, whenever the user asks to build, change, fix, release or research something in this repository — even small fixes. Classifies the task, checks prerequisites and shows the plan card (a trivial task: one status line) before work starts."
+description: Use before editing files or changing any state when the user asks to build, change, fix or release something in this repository, or to run anything that writes to production. Sizes the task, applies path risk floors and shows the plan. Not for questions, lookups or trivial one-file edits.
 metadata:
   ai-os-kind: router
-  ai-os-registry: 3.7.0
+  ai-os-registry: 3.8.0
 ---
 
 # start-work: the router
 
-You are the single entry point for work in this repository (ai-os, ADR-0021). Run the steps below in order, in the
-main conversation, before you change anything. Domain skills (for example `paywalls`, `app-store-compliance`) are
+You are the single entry point for work above trivial in this repository (ai-os, ADR-0021). Run the steps below in
+order, in the main conversation, before you change anything. Domain skills (for example `paywalls`, `app-store-compliance`) are
 ingredients a stage loads; work never starts from one of them. Process skills (`brainstorming`, `writing-plans`,
 `systematic-debugging`, `test-driven-development`, `implement-ticket`, `verification-before-completion`, and the
 like) are stages you run, not entry points: do not invoke them before this skill.
@@ -26,8 +26,8 @@ If you were dispatched as a subagent to carry out a specific stage or ticket, yo
   knowledge file lives. If it is missing, say so in one line, suggest `ai-os sync`, and go on with no floors and an
   effort ceiling of `medium`.
 - A shortcut (`/feature`, `/bugfix`) may preselect the workflow. Then skip the choice in step 4 only.
-- No task is too small for this skill: a trivial one gets one status line and no question (step 5). Never start by reading or
-  editing instead.
+- A trivial task that reaches this skill gets one status line and no question (step 5). A question or lookup that
+  reaches it is answered directly and changes nothing.
 
 ## 1. Classify
 
@@ -37,6 +37,9 @@ Put the task on the axes:
 - `size`: `trivial`, `small`, `medium` or `large`;
 - `risk`: `low`, `medium`, `high` or `critical`;
 - `ambiguous`: `true` or `false`. When unsure, `true`.
+
+Production writes, migrations, auth, payments, secrets and releases are never trivial: classify them as at least size
+`small` and risk `high`, so that they get the plan card, and GATE 1 and a review stage where the workflow has them.
 
 List the paths the task will likely touch. For every entry of `riskFloors` whose `paths` globs match one of them (and
 whose `task` matcher, if present, matches the task), raise the risk to at least its `floor`. Never lower the risk.
@@ -98,7 +101,8 @@ suggest running it through `npx -y @twentylabs/ai-os@<pinned> <cmd>`, where `<pi
 
 ## 4. Choose the workflow and its plan
 
-Choose the workflow whose `changeTypes` include the task's change type. If none fits, say so in one line and work
+Choose the workflow whose `changeTypes` include the task's change type. For a request to release, choose `release`
+(it has no change type). If none fits, say so in one line and work
 without a workflow unless the user picks one. When the change type is `bug` and the risk after the path floors is
 `high` or `critical`, propose `hotfix` on the plan card instead of `bugfix` (the user may keep `bugfix`). Then read exactly one plan file:
 `workflows/<workflow>/<size>-<risk>-<clear|ambiguous>.json` (after the floors). It lists the stages in order, the
@@ -122,17 +126,19 @@ Apply the repository's settings from `.ai-os/router.json`:
 
 ## 5. Right-size
 
-A trivial task (one file, obvious cause, low risk after the floors) asks nothing: print one line and proceed at once,
+The kinds of work step 1 names as never trivial are at least size `small` and risk `high`. Any other task with one file, an
+obvious cause and low risk after the floors is trivial and asks nothing: print one line and proceed at once,
 inline in this conversation, with no subagents. No plan card, no GATE 1, no waiting for an answer:
 
 `start-work: trivial <changeType>, proceeding inline`
 
-GATE 2 still applies: ask before any commit, push or PR (under owner autonomy: act, then report). The plan card and GATE 1 apply from size `small` upward, as
+GATE 2 still applies: ask before any commit, push, PR or merge (under owner autonomy: act, then report). The plan card and GATE 1 apply from size `small` upward, as
 the workflow's plan file says.
 
 ## 6. Show the plan card
 
-For every task above trivial, show it, in the grilling format of `references/plan-card.md`, and wait for the answer. "yes" accepts every
+For every task above trivial, show it, in the grilling format of `references/plan-card.md`, and
+wait for the answer (under owner autonomy, follow "Owner autonomy" instead). "yes" accepts every
 recommendation (suggestions excluded); the user may change any item or row first. The approved card is the task's contract.
 
 Suggestions (ADR-0011 amendment 2026-10-20): the plan rows show the capped value. For every stage or ticket whose plan
@@ -178,10 +184,17 @@ do not wait, and record each pre-approved item as one line, for example "GATE 1:
 
 When the session start says `ai-os owner autonomy: high` (the owner's `~/.ai-os/config.yaml`, ADR-0030), the owner
 has pre-approved, for every task in every repository, what follows. It is the owner's standing pre-authorisation,
-handled like one given in the request: show what you would have asked, record each item as one line on the plan card
-(for example "GATE 1: owner autonomy"), and do not wait. It overrides the waits that stage skills describe.
+handled like one given in the request: show what you would have asked, record each item as one line of the plan
+(for example "GATE 1: owner autonomy"), and do not wait.
+Where it differs from "Pre-authorisation" (when to show the plan card, when to stop), this section wins.
 
-- **GATE 1 (plan):** show the plan card and the plan summary, then continue.
+It overrides the GATE 1 and GATE 2 waits in stage skills and role contracts, and the general line that approvals
+belong to a human. Any other yes a role contract asks for (for example, before removing a shipped field) still waits. A
+stricter specific rule in the repository's own `AGENTS.md` or `CLAUDE.md`, for any gate, wins over this section.
+
+- **GATE 1 (plan):** before the first edit, state in two to five lines the size and risk, the floors that applied,
+  what you will change and what you will leave alone, and "GATE 1: owner autonomy"; then continue.
+  Show the full plan card only for size `large` or risk `high` or `critical`.
 - **GATE 2 (commit, push, PR):** act, then report what you committed, pushed and opened.
 - **Merge:** merge your own pull request once the repository's local gate passed on its head: `ai-os check` and the
   project's check script (for example `pnpm check`, or what `repo-conventions` records), run after the last commit.
@@ -192,11 +205,17 @@ handled like one given in the request: show what you would have asked, record ea
   ref or the remote's pull request ref holds the work; when it refuses, make the backup it names, then delete.
 - **Suggestions** above the effort ceiling or the budget are listed, not asked: the capped default stays.
 - **Permissions:** `sync` writes a local `Bash` allow rule, so commands and project scripts run without prompts.
+- **Questions:** when you have a recommended answer, the choice can be undone and it stays inside the request, take it
+  and report it as "Decided: <choice>, because <reason>". This covers the questions that stage skills such as
+  `brainstorming` ask. Ask only for what the owner alone can know or for an item on the stop list below, and ask all of
+  them in one message.
 
-Still stop and ask, as without autonomy: tests or the local gate fail, the diff or files go beyond the plan, the scope
-changes, a new risk appears, a CRITICAL or HIGH review finding at risk `high` or `critical`, NO GO prerequisites,
-owner acts (`ownerActs`), and any hook block (secret-scan, force push, hard reset, commits on the trunk, deleting work
-nothing else holds). Never work around a hook block.
+Still stop and ask, as without autonomy: tests or the local gate stay red after you tried to fix the cause (never
+commit finished work, open a PR or merge on red), the work goes beyond what the owner asked for, a step could cause
+harm the owner does not know about (data, users, cost, security), a CRITICAL or HIGH review finding at risk `high` or
+`critical`, NO GO prerequisites, owner acts (`ownerActs`), and any hook block (secret-scan, force push, hard reset,
+commits on the trunk, deleting work nothing else holds). An extra file the same change needs, or a minor side effect,
+is reported, not asked. Never work around a hook block.
 
 ## 7. Run the stages
 
@@ -258,4 +277,5 @@ nothing else holds). Never work around a hook block.
   tickets, the output of stages that ran here (the spec, the plan, a failing test) is committed locally, unpushed, on
   the integration branch, so every ticket worktree built on it sees them. Where a stage skill says otherwise, this
   rule wins.
-- When a stage finds the task is bigger or riskier than classified, stop and show an updated plan card.
+- When a stage finds the task is bigger or riskier than classified, stop and show an updated plan card (under owner
+  autonomy: state the updated plan and go on, unless its stop list applies).

@@ -1,6 +1,6 @@
 # Frontier execution (parallel implement stage)
 
-Use this only when the plan card picked `execution: parallel` and the task graph has two or more independent tickets
+Use this only when the plan picked `execution: parallel` and the task graph has two or more independent tickets
 ready together. Otherwise run the tickets one by one. Talk to subagents through context pointers (spec, tickets,
 notes, commits), not copies.
 

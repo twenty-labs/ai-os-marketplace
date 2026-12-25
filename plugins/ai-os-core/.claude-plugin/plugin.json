@@ -1,6 +1,6 @@
 {
   "name": "ai-os-core",
-  "description": "AI OS runtime: the start-work router, the registry workflows, their stage skills, the /feature and /bugfix shortcuts and the SessionStart line.",
+  "description": "AI OS runtime: the start-work router, the registry workflows, their stage skills, the /feature and /bugfix shortcuts and the SessionStart block.",
   "author": {
     "name": "Twenty Labs"
   },
